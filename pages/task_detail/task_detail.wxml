@@ -1,0 +1,108 @@
+<view class="page-container">
+  <!-- ================= 自定义导航栏开始 ================= -->
+  <view class="custom-header">
+    <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+    <view class="nav-bar">
+      <view class="nav-left" bindtap="goBack">
+        <view class="back-arrow"></view>
+        <text class="nav-title">任务详情</text>
+      </view>
+
+    </view>
+  </view>
+  <!-- ================= 自定义导航栏结束 ================= -->
+
+  <!-- 主体滚动区 -->
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="content-inner">
+      
+      <!-- 任务基本信息卡片 -->
+      <view class="section-card task-info-card">
+        <view class="status-tag {{task.statusClass}}">{{task.statusText}}</view>
+        <view class="task-title">{{task.title}}</view>
+        
+        <view class="info-row">
+          <view class="ddl-box">
+            <text class="icon">📅</text>
+            <text>DDL {{task.ddl}}</text>
+          </view>
+          <view class="urgent-tag" wx:if="{{task.isUrgent}}">
+            <text class="icon">⏰</text>
+            <text>仅剩{{task.remainingTime}}</text>
+          </view>
+        </view>
+
+        <view class="section-title">任务描述</view>
+        <view class="desc-text">{{task.detail || '暂无详细描述'}}</view>
+
+        <view class="divider"></view>
+
+        <view class="user-info">
+          <view class="user-left">
+            <view class="avatar" style="background:{{task.owner.bg}}; color:{{task.owner.color}}">{{task.owner.ch}}</view>
+            <text class="user-name">{{task.owner.name}}</text>
+          </view>
+          <view class="user-right">
+            <text>{{groupName}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 文件档案卡片（仅在非“待认领”状态下显示） -->
+      <view class="section-card file-card" wx:if="{{task.status !== 'todo'}}">
+        <view class="card-header">文件档案</view>
+        
+        <!-- 循环渲染文件列表 -->
+        <view class="file-item" wx:for="{{fileList}}" wx:key="id">
+          <view class="file-icon">📄</view>
+          <view class="file-info">
+            <view class="file-name-row">
+              <text class="file-name">{{item.name}}</text>
+              <text class="latest-tag" wx:if="{{index === 0}}">最新</text>
+            </view>
+            <view class="file-meta">{{item.size}} · {{item.uploader}} 上传于 {{item.date}}</view>
+          </view>
+          <view class="file-actions">
+            <view class="download-btn" data-file="{{item}}" bindtap="downloadFile">↓</view>
+            <view class="delete-btn" data-id="{{item.id}}" bindtap="deleteFile">✕</view>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view class="file-empty" wx:if="{{fileList.length === 0}}">
+          <text>暂无文件档案</text>
+        </view>
+
+        <!-- 上传按钮 -->
+        <view class="upload-btn" bindtap="uploadFile">
+          <text class="plus">+</text> 上传文件
+        </view>
+      </view>
+
+      <!-- 底部留白 -->
+      <view class="bottom-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部固定操作栏 -->
+  <view class="bottom-action" wx:if="{{task.status}}">
+    <!-- 1. 待认领状态 -->
+    <button 
+      wx:if="{{task.status === 'todo'}}"
+      class="btn-action btn-success" 
+      bindtap="claimTask"
+    >
+      确认认领
+    </button>
+
+    <!-- 2. 进行中 / 已完成状态 -->
+    <button 
+      wx:else
+      class="btn-action {{task.status === 'done' ? 'btn-cancel' : 'btn-success'}}" 
+      bindtap="toggleComplete"
+    >
+      {{task.status === 'done' ? '取消完成' : '标记为已完成'}}
+    </button>
+  </view>
+</view>

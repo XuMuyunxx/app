@@ -1,0 +1,409 @@
+/* pages/task_detail/task_detail.wxss */
+page {
+  background-color: #F5F5F5;
+}
+
+.page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ================= 自定义导航栏样式 ================= */
+.custom-header {
+  background-color: #ffffff;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+}
+
+.status-bar {
+  width: 100%;
+}
+
+.nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+}
+
+.back-btn {
+  width: 24px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* 纯CSS绘制左侧返回箭头 */
+.back-arrow {
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  transform: rotate(45deg);
+  margin-left: 2px;
+}
+
+.nav-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #000000;
+  margin-left: 8px;
+  letter-spacing: 0.5px;
+}
+
+/* 右侧模拟胶囊 */
+.nav-right {
+  display: flex;
+  align-items: center;
+}
+
+.capsule-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 87px;
+  height: 32px;
+  border: 0.5px solid #e5e5e5;
+  border-radius: 16px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  background-color: #ffffff;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dot {
+  width: 3.5px;
+  height: 3.5px;
+  background-color: #000000;
+  border-radius: 50%;
+}
+
+.divider-line {
+  width: 0.5px;
+  height: 18px;
+  background-color: #e5e5e5;
+}
+
+.circle-icon {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #000000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.circle-inner {
+  width: 4px;
+  height: 4px;
+  background-color: #000000;
+  border-radius: 50%;
+}
+/* ================= 导航栏样式结束 ================= */
+
+/* 主体滚动区 */
+.main-scroll {
+  flex: 1;
+  margin-top: 0;
+  padding-top: calc(44px + var(--status-bar-height, 20px));
+  box-sizing: border-box;
+}
+
+.content-inner {
+  padding: 74rpx 32rpx 0;
+}
+
+.bottom-spacer {
+  height: 200rpx;
+}
+
+/* 统一卡片样式 */
+.section-card {
+  border-radius: 32rpx;
+  background-color: #ffffff;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.02);
+}
+
+/* ================= 任务信息卡片 ================= */
+.status-tag {
+  display: inline-block;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+  font-weight: 500;
+}
+
+/* 修复：补齐了 status-tag 前的 "点" */
+.status-tag.doing {
+  background-color: #E8F8EF;
+  color: #07C160;
+}
+
+.status-tag.done {
+  background-color: #F0F2F5;
+  color: #8A8F99;
+}
+
+.status-tag.todo {
+  background-color: #FFF6E8;
+  color: #B4741A;
+}
+
+.task-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #111;
+  margin-bottom: 24rpx;
+  line-height: 1.4;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.ddl-box {
+  background-color: #F6F6F6;
+  padding: 10rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #444;
+  display: flex;
+  align-items: center;
+  margin-right: 20rpx;
+}
+
+.urgent-tag {
+  background-color: #FFECE8;
+  color: #E5484D;
+  padding: 10rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  margin-right: 8rpx;
+  font-size: 22rpx;
+}
+
+.section-title {
+  font-size: 26rpx;
+  color: #8A8A8A;
+  margin-bottom: 16rpx;
+}
+
+.desc-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+  margin-bottom: 32rpx;
+}
+
+.divider {
+  height: 1px;
+  background-color: #F0F0F0;
+  margin-bottom: 24rpx;
+}
+
+.user-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.user-left {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  margin-right: 16rpx;
+}
+
+.user-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1A1A1A;
+}
+
+.user-right {
+  font-size: 24rpx;
+  color: #9A9A9A;
+  display: flex;
+  align-items: center;
+}
+
+.arrow {
+  margin-left: 8rpx;
+  font-size: 30rpx;
+}
+
+/* ================= 文件档案卡片 ================= */
+.card-header {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111;
+  margin-bottom: 24rpx;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  background-color: #F8F9FA;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 32rpx;
+}
+
+.file-icon {
+  width: 72rpx;
+  height: 72rpx;
+  background-color: #E8F8EF;
+  border-radius: 12rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 32rpx;
+  margin-right: 20rpx;
+}
+
+.file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.file-name {
+  font-size: 26rpx;
+  color: #1A1A1A;
+  font-weight: 500;
+  margin-right: 12rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.latest-tag {
+  background-color: #E8F8EF;
+  color: #07C160;
+  font-size: 18rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 4rpx;
+  flex-shrink: 0;
+}
+
+.file-meta {
+  font-size: 22rpx;
+  color: #9A9A9A;
+}
+
+.download-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 1px solid #E5E5E5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #666;
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+.upload-btn {
+  width: 100%;
+  padding: 24rpx 0;
+  border: 1px dashed #D5D5D5;
+  border-radius: 16rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #07C160;
+  box-sizing: border-box;
+  background-color: #FAFAFA;
+  font-weight: 500;
+}
+
+.upload-btn .plus {
+  font-weight: bold;
+  margin-right: 8rpx;
+  font-size: 32rpx;
+}
+
+/* ================= 底部悬浮操作栏 ================= */
+.bottom-action {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  background-color: #ffffff;
+  border-top: 1rpx solid #F0F0F0;
+  box-sizing: border-box;
+  z-index: 999;
+}
+
+/* 按钮基础样式 */
+.btn-action {
+  width: 100%;
+  height: 96rpx;
+  border-radius: 24rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  transition: all 0.2s ease;
+}
+
+.btn-action::after { border: none; }
+
+.btn-success {
+  background-color: #07C160;
+  color: #ffffff;
+}
+.btn-success:active { background-color: #06ad56; }
+
+.btn-cancel {
+  background-color: #FFECE8;
+  color: #E5484D;
+}
+.btn-cancel:active { background-color: #FFE0D9; }

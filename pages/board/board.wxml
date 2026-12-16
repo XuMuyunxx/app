@@ -1,0 +1,339 @@
+<view class="page-container">
+  <!-- 自定义顶部导航 -->
+  <view class="custom-header">
+    <view class="status-bar-space"></view>
+    <view class="header-title">
+      <view class="header-left" bindtap="toggleGroupMenu">
+        <text class="group-name">{{currentGroupName}}</text>
+        <text class="caret {{showGroupMenu ? 'caret-up' : ''}}" wx:if="{{groups.length > 0}}">▼</text>
+      </view>
+      <view class="header-right">
+        <view class="btn-add" wx:if="{{isLeader}}" bindtap="openTaskSheet">+</view>
+      </view>
+    </view>
+
+    <!-- 小组下拉菜单 -->
+    <view class="group-menu-wrapper" wx:if="{{showGroupMenu}}">
+      <view class="group-menu-backdrop" bindtap="closeGroupMenu"></view>
+      <view class="group-menu">
+        <text class="group-menu-header">切换小组</text>
+        <view class="menu-empty" wx:if="{{groups.length === 0}}">
+          <text class="menu-empty-text">暂无小组,请到主页创建或加入</text>
+        </view>
+        <view class="group-menu-item {{currentGroup === item.id ? 'active' : ''}}"
+              wx:for="{{groups}}" wx:key="id"
+              data-id="{{item.id}}" bindtap="onGroupSelect">
+          <view class="group-menu-info">
+            <text class="group-menu-name">{{item.name}}</text>
+          </view>
+          <view class="group-menu-right">
+            <text class="group-menu-meta" wx:if="{{currentGroup !== item.id}}">
+              {{item.memberCount}} 名成员
+            </text>
+            <text class="group-menu-check" wx:if="{{currentGroup === item.id}}">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner">
+      <!-- 进度概览卡片 -->
+      <view class="sprint-card">
+        <block wx:if="{{todoList.length + doingList.length + doneList.length > 0}}">
+          <view class="sprint-top">
+            <view>
+              <text class="sprint-summary">{{sprintSummary}}</text>
+            </view>
+            <view class="sprint-right">
+              <text class="sprint-percent">{{sprintPercent}}%</text>
+              <text class="sprint-ratio">{{sprintDone}}/{{sprintTotal}}</text>
+            </view>
+          </view>
+          <view class="sprint-bar-bg">
+            <view class="sprint-bar-fill" style="width: {{sprintPercent}}%;"></view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="sprint-empty">
+            <text class="sprint-empty-title">暂无任务</text>
+            <text class="sprint-empty-desc">组长发布任务后，这里将展示任务进度</text>
+          </view>
+        </block>
+      </view>
+
+      <view class="board-header">
+        <text class="board-title">任务看板</text>
+        <text class="board-tip">左右滑动切换列</text>
+      </view>
+
+      <!-- 列切换 Tab -->
+      <view class="column-tabs">
+        <view class="column-tab {{currentTab === 0 ? 'active' : ''}}" data-index="0" bindtap="onTabTap">
+          <view class="dot dot-todo"></view>
+          <text>待认领</text>
+          <text class="col-count">{{todoList.length}}</text>
+        </view>
+        <view class="column-tab {{currentTab === 1 ? 'active' : ''}}" data-index="1" bindtap="onTabTap">
+          <view class="dot dot-doing"></view>
+          <text>进行中</text>
+          <text class="col-count">{{doingList.length}}</text>
+        </view>
+        <view class="column-tab {{currentTab === 2 ? 'active' : ''}}" data-index="2" bindtap="onTabTap">
+          <view class="dot dot-done"></view>
+          <text>已完成</text>
+          <text class="col-count">{{doneList.length}}</text>
+        </view>
+      </view>
+
+      <!-- 滑动切换的看板 -->
+      <swiper class="board-swiper" current="{{currentTab}}" bindchange="onSwiperChange" duration="260" circular="{{false}}">
+        <!-- 待认领 -->
+        <swiper-item>
+          <scroll-view scroll-y class="column-scroll">
+            <view class="task-list">
+              <view class="empty-state" wx:if="{{todoList.length === 0}}">
+                <view class="empty-icon">📋</view>
+                <text class="empty-title">暂无待认领任务</text>
+                <text class="empty-desc"></text>
+              </view>
+              <!-- ⭐ 只有待认领加了 bindlongpress -->
+              <view class="task-card" wx:for="{{todoList}}" wx:key="id" data-id="{{item.id}}" data-status="todo" data-index="{{index}}" bindtap="goToDetail" bindlongpress="{{isLeader ? 'onTaskLongPress' : ''}}">
+                <text class="task-title">{{item.title}}</text>
+                <view class="task-owner">
+                  <view class="owner-avatar avatar-empty">+</view>
+                  <text class="owner-name">未指派</text>
+                </view>
+                <view class="task-footer">
+                  <text class="ddl-tag {{item.ddlClass}}">{{item.ddlText}}</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </swiper-item>
+
+        <!-- 进行中 -->
+        <swiper-item>
+          <scroll-view scroll-y class="column-scroll">
+            <view class="task-list">
+              <view class="empty-state" wx:if="{{doingList.length === 0}}">
+                <view class="empty-icon">🚧</view>
+                <text class="empty-title">暂无进行中任务</text>
+                <text class="empty-desc"></text>
+              </view>
+              <!-- ⭐ 修复：数据源改为 doingList，且去掉 bindlongpress -->
+              <view class="task-card" wx:for="{{doingList}}" wx:key="id" data-id="{{item.id}}" data-status="doing" data-index="{{index}}" bindtap="goToDetail">
+                <view style="display:flex; justify-content:space-between;">
+                  <text class="task-title">{{item.title}}</text>
+                  <text class="my-badge" wx:if="{{item.mine}}">我的</text>
+                </view>
+                <view class="task-owner">
+                  <view class="owner-avatar" style="background:{{item.owner.bg}}; color:{{item.owner.color}}">{{item.owner.ch}}</view>
+                  <text class="owner-name">{{item.owner.name}}</text>
+                </view>
+                <view class="task-footer">
+                  <text class="ddl-tag {{item.ddlClass}}">{{item.ddlText}}</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </swiper-item>
+
+        <!-- 已完成 -->
+        <swiper-item>
+          <scroll-view scroll-y class="column-scroll">
+            <view class="task-list">
+              <view class="empty-state" wx:if="{{doneList.length === 0}}">
+                <view class="empty-icon">✅</view>
+                <text class="empty-title">暂无已完成任务</text>
+                <text class="empty-desc"></text>
+              </view>
+              <!-- ⭐ 修复：数据源改为 doneList，且去掉 bindlongpress -->
+              <view class="task-card" wx:for="{{doneList}}" wx:key="id" data-id="{{item.id}}" data-status="done" data-index="{{index}}" bindtap="goToDetail">
+                <view class="task-header-row">
+                  <text class="task-title done">{{item.title}}</text>
+                  <text class="my-badge" wx:if="{{item.mine}}">我的</text>
+                </view>
+                <view class="task-owner">
+                  <view class="owner-avatar" style="background:{{item.owner.bg}}; color:{{item.owner.color}}">{{item.owner.ch}}</view>
+                  <text class="owner-name">{{item.owner.name}}</text>
+                </view>
+                <view class="task-footer">
+                  <text class="ddl-tag {{item.ddlClass}}">{{item.ddlText}}</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </swiper-item>
+      </swiper>
+    </view>
+  </scroll-view>
+
+  <!-- ⭐ 底部反馈按钮：组员显示“反馈给组长”，组长显示“相关反馈” -->
+  <view class="feedback-fixed-bar" wx:if="{{groups.length > 0}}">
+    <view class="feedback-btn" bindtap="openFeedbackSheet">
+      <text class="feedback-icon">💬</text>
+      <text class="feedback-text">{{isLeader ? '相关反馈' : '反馈给组长'}}</text>
+    </view>
+  </view>
+
+  <!-- 发布任务弹窗 -->
+  <view class="sheet-wrapper" wx:if="{{showTaskSheet}}">
+    <view class="sheet-backdrop" bindtap="closeTaskSheet"></view>
+    <view class="sheet-panel">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title">发布任务</text>
+        <view class="close-btn" bindtap="closeTaskSheet">✕</view>
+      </view>
+      <text class="sheet-desc">指派给特定成员将直接进入「进行中」</text>
+      
+      <view class="sheet-body">
+        <text class="form-label">任务名称</text>
+        <input class="form-input" placeholder="写入任务名称" maxlength="30" value="{{taskName}}" bindinput="onTaskNameInput" adjust-position="{{true}}" />
+        
+        <text class="form-label mt-16">任务指派</text>
+        <picker bindchange="onAssigneeChange" value="{{assigneeIndex}}" range="{{assigneeOptions}}" range-key="name">
+          <view class="form-input picker-view">
+            <text>{{assigneeOptions[assigneeIndex].name}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+
+        <text class="form-label mt-16">任务详情</text>
+        <textarea class="form-textarea" placeholder="补充任务的具体说明或要求..." maxlength="1000" value="{{taskDetail}}" bindinput="onTaskDetailInput" adjust-position="{{true}}"></textarea>
+
+        <text class="form-label mt-16">截止时间(DDL)</text>
+        <view class="ddl-picker-row">
+          <picker class="picker-half" mode="date" value="{{ddlDate}}" bindchange="onDdlDateChange">
+            <view class="form-input picker-view">
+              <text>{{ddlDate || '选择日期'}}</text>
+            </view>
+          </picker>
+          <picker class="picker-half" mode="time" value="{{ddlTime}}" bindchange="onDdlTimeChange">
+            <view class="form-input picker-view">
+              <text>{{ddlTime || '选择时间'}}</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      
+      <view class="sheet-footer">
+        <button class="btn btn-primary" bindtap="confirmPublish">确认发布</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ⭐ 长按任务卡片：快捷操作弹窗 -->
+  <view class="sheet-wrapper" wx:if="{{showTaskActionSheet}}">
+    <view class="sheet-backdrop" bindtap="closeTaskActionSheet"></view>
+    <view class="sheet-panel">
+      <view class="sheet-handle"></view>
+      
+      <view class="action-header">
+        <text class="action-title">快捷操作</text>
+        <text class="action-subtitle">{{actionTask.title}}</text>
+      </view>
+
+      <!-- 快捷指派区 -->
+      <view class="action-section" wx:if="{{actionTask.status === 'todo'}}">
+        <text class="action-label">指派给：</text>
+        <view class="member-scroll">
+          <!-- ⭐ 修改点：改用 block 包裹，使用 wx:if 过滤掉 'none' 选项，使用 catchtap -->
+          <block wx:for="{{assigneeOptions}}" wx:key="id">
+            <view class="member-avatar-btn" wx:if="{{item.id !== 'none'}}" 
+                  data-name="{{item.name}}" data-ch="{{item.ch}}" data-bg="{{item.bg}}" data-color="{{item.color}}" 
+                  catchtap="quickAssign">
+              <view class="avatar-circle" style="background:{{item.bg}}; color:{{item.color}}">{{item.ch}}</view>
+              <text class="avatar-name">{{item.name}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="action-section">
+        <button class="action-btn-delete" bindtap="confirmDeleteTask">删除该任务</button>
+      </view>
+      
+      <view class="sheet-footer" style="padding-top: 10rpx;">
+        <button class="btn btn-outline" bindtap="closeTaskActionSheet">取消</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ⭐ 组员：提交反馈弹窗 -->
+  <view class="sheet-wrapper" wx:if="{{showFeedbackSheet && !isLeader}}">
+    <view class="sheet-backdrop" bindtap="closeFeedbackSheet"></view>
+    <view class="sheet-panel">
+      <view class="sheet-handle"></view>
+
+      <view class="sheet-header">
+        <text class="sheet-title">向组长反馈</text>
+        <view class="close-btn" bindtap="closeFeedbackSheet">✕</view>
+      </view>
+      <text class="sheet-desc">反馈后将同步给组长，仅组内可见</text>
+
+      <view class="sheet-body">
+        <text class="form-label">反馈原因</text>
+        <picker mode="selector" range="{{feedbackReasons}}" value="{{feedbackReasonIndex}}" bindchange="onFeedbackReasonChange">
+          <view class="form-input picker-view">
+            <text>{{feedbackReasons[feedbackReasonIndex]}}</text>
+            <text class="arrow">⌄</text>
+          </view>
+        </picker>
+
+        <text class="form-label mt-16">具体诉求</text>
+        <textarea
+          class="form-textarea"
+          placeholder="请输入您的具体诉求..."
+          maxlength="500"
+          value="{{feedbackContent}}"
+          bindinput="onFeedbackContentInput"
+          adjust-position="{{true}}"
+        ></textarea>
+      </view>
+
+      <view class="sheet-footer">
+        <button class="btn btn-primary" bindtap="submitFeedback">发送给组长</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ⭐ 组长：查看相关反馈弹窗 -->
+  <view class="sheet-wrapper" wx:if="{{showFeedbackSheet && isLeader}}">
+    <view class="sheet-backdrop" bindtap="closeFeedbackSheet"></view>
+    <view class="sheet-panel feedback-list-panel">
+      <view class="sheet-handle"></view>
+
+      <view class="sheet-header">
+        <text class="sheet-title">相关反馈</text>
+        <view class="close-btn" bindtap="closeFeedbackSheet">✕</view>
+      </view>
+      <text class="sheet-desc">组员提交的反馈，仅组长可见</text>
+
+      <scroll-view scroll-y class="feedback-scroll">
+        <view class="feedback-loading" wx:if="{{feedbackLoading}}">加载中...</view>
+
+        <view class="feedback-empty" wx:if="{{!feedbackLoading && feedbackList.length === 0}}">
+          <text>暂无反馈</text>
+        </view>
+
+        <view class="feedback-item" wx:for="{{feedbackList}}" wx:key="_id">
+          <view class="feedback-item-top">
+            <text class="feedback-reason">{{item.reason}}</text>
+            <text class="feedback-status {{item.status === 'done' ? 'done' : ''}}">
+              {{item.status === 'done' ? '已处理' : '待处理'}}
+            </text>
+          </view>
+          <text class="feedback-content">{{item.content}}</text>
+          <view class="feedback-meta">
+            <text>{{item.sender}} · {{item.timeText}}</text>
+            <text class="feedback-done-btn" wx:if="{{item.status !== 'done'}}"
+                  data-id="{{item._id}}" bindtap="markFeedbackDone">标记已处理</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

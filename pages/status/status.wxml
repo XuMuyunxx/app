@@ -1,0 +1,130 @@
+<view class="page-container">
+  <!-- 顶部 Header -->
+  <view class="custom-header">
+    <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+    <view class="header-title">
+      <text class="title-text">进度统计</text>
+    </view>
+  </view>
+
+  <!-- 主体滚动区 -->
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="content-inner">
+      
+      <!-- 圆环进度卡片 -->
+      <view class="section-card circle-section">
+        <view class="circle-header">
+          <!-- ⭐ 修改点：将小组名与切换按钮包裹在 group-title-wrap 中 -->
+          <view class="group-title-wrap">
+            <text class="title">{{groupName}}</text>
+            <!-- 如果有小组，显示切换按钮 -->
+            <view class="switch-group-btn" bindtap="toggleGroupSheet" wx:if="{{groups.length > 0}}">
+              <text class="switch-icon">⇄</text>
+            </view>
+          </view>
+          
+          <view class="badge-plus">完成率 {{percent}}%</view>
+        </view>
+        
+        <!-- 纯 CSS 进度圆环 -->
+        <view class="circle-wrapper">
+          <view class="progress-ring" style="--percent: {{percent}};">
+            <view class="inner-circle">
+              <text class="num">{{percent}}<text class="pct">%</text></text>
+              <text class="label">整体完成度</text>
+            </view>
+          </view>
+        </view>
+        
+        <view class="stats-bar">
+          <view class="stats-item">
+            <text class="num">{{totalTasks}}</text>
+            <text class="label">任务总数</text>
+          </view>
+          <view class="divider"></view>
+          <view class="stats-item">
+            <text class="num green">{{doneTasks}}</text>
+            <text class="label">已完成</text>
+          </view>
+          <view class="divider"></view>
+          <view class="stats-item">
+            <text class="num">{{doingTasks}}</text>
+            <text class="label">进行中</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 排行榜 -->
+      <view class="section-card rank-section">
+        <view class="rank-header">
+          <text class="sec-h2">成员贡献榜</text>
+          <text class="sec-tag">按完成数</text>
+        </view>
+        <view class="rank-list">
+          <!-- 空状态提示 -->
+          <view class="rank-empty" wx:if="{{members.length === 0}}">
+            <text>暂无统计数据</text>
+          </view>
+
+          <view class="rank-item" wx:for="{{members}}" wx:key="name">
+            <!-- 排名徽章 -->
+            <text class="rank-badge {{index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-normal'}}">{{index + 1}}</text>
+            
+            <!-- 头像 -->
+            <view class="rank-avatar" style="background:{{item.bg}}; color:{{item.color}}">{{item.initial}}</view>
+            
+            <!-- 名字与进度条 -->
+            <view class="rank-info">
+              <view class="rank-name-line">
+                <text class="rank-name">{{item.name}}</text>
+                <text class="tag {{item.role === '组长' || item.role === '我' ? 'tag-leader' : 'tag-role'}}">{{item.role}}</text>
+              </view>
+              <view class="bar-bg">
+                <!-- 防止除以 0 导致的报错 -->
+                <view class="bar-fill" style="width:{{item.total === 0 ? 0 : (item.done / item.total) * 100}}%;"></view>
+              </view>
+            </view>
+            
+            <!-- 分数 -->
+            <view class="rank-num">
+              <text class="frac">{{item.done}}<text class="frac-total">/{{item.total}}</text></text>
+              <text class="label">完成/认领</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 底部留白，防止被操作栏遮挡 -->
+      <view class="bottom-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部固定操作栏 -->
+  <view class="bottom-action">
+    <button class="btn-export" bindtap="exportSheet">一键导出贡献表</button>
+  </view>
+
+  <!-- ====== 小组切换弹窗 ====== -->
+  <view class="sheet-wrapper" wx:if="{{showGroupSheet}}">
+    <view class="sheet-backdrop" bindtap="closeGroupSheet"></view>
+    <view class="sheet-panel">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title">切换小组</text>
+        <view class="close-btn" bindtap="closeGroupSheet">✕</view>
+      </view>
+      <view class="sheet-body" style="padding-top: 20rpx;">
+        <view class="group-menu-item {{currentGroupId === item.id ? 'active' : ''}}"
+              wx:for="{{groups}}" wx:key="id"
+              data-id="{{item.id}}" bindtap="selectGroup">
+          <view class="group-menu-info">
+            <text class="group-menu-name">{{item.name}}</text>
+          </view>
+          <view class="group-menu-right">
+            <text class="group-menu-check" wx:if="{{currentGroupId === item.id}}">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

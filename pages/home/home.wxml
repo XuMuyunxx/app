@@ -1,0 +1,239 @@
+<!-- home.wxml (完整替换) -->
+<view class="page-container">
+  <!-- 顶部自定义 Header -->
+  <view class="custom-header">
+    <view class="status-bar-space"></view>
+    <view class="header-title">
+      <text class="title-text">我的协作台</text>
+    </view>
+  </view>
+
+  <!-- 主体滚动区 -->
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="content-inner">
+      <!-- 有小组时才显示统计与待办 -->
+      <block wx:if="{{groups.length > 0}}">
+        <text class="subtitle">本学期 {{groups.length}} 个小组 · {{totalPending}} 项任务待跟进</text>
+
+      <!-- 待办提醒（实时） -->
+      <view class="alert-card">
+        <view class="alert-icon">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#07C160" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="7.6"></circle>
+            <path d="M10 5.8V10l2.8 1.8"></path>
+          </svg>
+        </view>
+        <view class="alert-text-wrap">
+          <text class="alert-title">{{alertTitle}}</text>
+          <text class="alert-desc">{{alertDesc}}</text>
+        </view>
+      </view>
+
+        <!-- 小组列表标题 -->
+        <view class="section-title">
+          <text class="sec-h2">我的小组</text>
+          <text class="sec-count">共 {{groups.length}} 个</text>
+        </view>
+
+        <!-- 小组卡片列表 -->
+        <view class="group-list">
+          <view class="group-card" wx:for="{{groups}}" wx:key="id" data-index="{{index}}" bindlongpress="onGroupLongPress">
+            <view class="card-top">
+              <view class="card-top-left">
+                <text class="card-course">{{item.course}}</text>
+                <text class="card-title">{{item.title}}</text>
+              </view>
+              <text class="role-tag {{item.role === '组长' ? 'role-leader' : 'role-member'}}">{{item.role}}</text>
+            </view>
+
+            <view class="card-middle">
+              <view class="avatar-group">
+                <view class="avatar-stack">
+                  <view class="avatar {{m.color}}" wx:for="{{item.members}}" wx:for-item="m" wx:key="index">{{m.char}}</view>
+                </view>
+                <text class="member-count">{{item.members.length}} 人</text>
+              </view>
+              <view class="progress-info">
+                <text class="progress-label">进度</text>
+                <text class="progress-num">{{item.progress}}</text>
+              </view>
+            </view>
+
+            <view class="progress-bar-bg">
+              <view class="progress-bar-fill" style="width: {{item.percent}}%;"></view>
+            </view>
+
+            <view class="card-bottom">
+              <view class="ddl-info">
+                <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="#E5484D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><circle cx="10" cy="10" r="7.6"></circle><path d="M10 5.8V10l2.8 1.8"></path></svg>
+                <!-- 如果有任务，显示最近DDL；如果没有，显示暂无待办 -->
+                <text wx:if="{{item.ddl !== '暂无待办'}}">最近 DDL {{item.ddl}}</text>
+                <text wx:else>暂无待办</text>
+              </view>
+              <text class="link-text"catchtap="goToBoard"data-id="{{item.id}}">进入看板 ›</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="footer-note">小组仅成员可见 · 邀请口令 6 位，24 小时内有效</view>
+      </block>
+
+      <!-- 空状态 -->
+      <block wx:else>
+        <view class="empty-state">
+          <view class="empty-icon"></view>
+          <text class="empty-title">暂无小组</text>
+          <text class="empty-desc">请加入或创建小组</text>
+          <text class="empty-hint">点击下方按钮加入小组或创建小组</text>
+        </view>
+      </block>
+
+      <view class="bottom-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部操作按钮 -->
+  <view class="action-btns">
+    <button class="btn btn-primary" bindtap="openJoinSheet">加入小组</button>
+    <button class="btn btn-outline" bindtap="openCreateSheet">创建小组</button>
+  </view>
+
+  <!-- 创建小组弹窗 -->
+  <view class="sheet-wrapper" wx:if="{{showCreateSheet}}">
+    <view class="sheet-backdrop" bindtap="closeCreateSheet"></view>
+
+    <view class="sheet-panel">
+      <view class="sheet-handle"></view>
+
+      <view class="sheet-header">
+        <text class="sheet-title">创建新小组</text>
+        <view class="close-btn" bindtap="closeCreateSheet">✕</view>
+      </view>
+      <text class="sheet-desc">创建后你将自动成为组长，并生成邀请口令。</text>
+
+      <view class="sheet-body">
+        <text class="form-label">小组名称</text>
+        <input class="form-input" placeholder="例如：软件工程第3组" value="{{newGroupName}}" bindinput="onNameInput" />
+
+        <text class="form-label mt-16">关联课程</text>
+        <input class="form-input" placeholder="例如：软件工程 · 周三 1-2 节" value="{{newGroupCourse}}" bindinput="onCourseInput" />
+
+        <view class="sheet-tip-box">
+          <text class="icon-info">ℹ️</text>
+          <text class="tip-text">创建成功后将生成 6 位邀请口令,24 小时内有效。</text>
+        </view>
+      </view>
+
+      <view class="sheet-footer">
+        <button class="btn btn-primary" bindtap="confirmCreate">立即创建</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加入小组弹窗 -->
+  <view class="sheet-wrapper" wx:if="{{showJoinSheet}}">
+    <view class="sheet-backdrop" bindtap="closeJoinSheet"></view>
+
+    <view class="sheet-panel">
+      <view class="sheet-handle"></view>
+
+      <view class="sheet-header">
+        <text class="sheet-title">加入小组</text>
+        <view class="close-btn" bindtap="closeJoinSheet">✕</view>
+      </view>
+
+      <view class="sheet-body">
+        <text class="join-tip">请输入组长分享给你的 6 位邀请口令</text>
+        <input
+          class="form-input pin-input"
+          placeholder=""
+          maxlength="6"
+          value="{{joinPin}}"
+          bindinput="onPinInput"
+        />
+        <text class="join-subtip">口令不区分大小写，输入满 6 位后自动校验</text>
+      </view>
+
+      <view class="sheet-footer">
+        <button class="btn btn-primary" bindtap="closeJoinSheet">取消</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 二层校验弹窗：是否加入（小组名） -->
+  <view class="modal-wrapper" wx:if="{{showConfirmJoin}}">
+    <view class="modal-backdrop" bindtap="confirmJoinNo"></view>
+    
+    <view class="modal-dialog">
+      <view class="modal-header">
+        <text class="modal-title">是否确认加入</text>
+      </view>
+      
+      <view class="modal-body">
+        <text class="modal-body-title">（{{pendingGroup.title}}）</text>
+        <text class="modal-body-desc">{{pendingGroup.course}}</text>
+        <text class="modal-body-sub">加入后你将作为{{pendingGroup.role}}参与该小组</text>
+      </view>
+      
+      <view class="modal-actions">
+        <button class="modal-btn btn-no" bindtap="confirmJoinNo">否</button>
+        <button class="modal-btn btn-yes" bindtap="confirmJoinYes">是</button>
+      </view>
+    </view>
+  </view>
+    <!-- 登录后输入名字弹窗 -->
+    <view class="name-modal-wrapper" wx:if="{{showNameModal}}">
+    <view class="name-modal-backdrop"></view>
+    <view class="name-modal">
+      <view class="name-modal-header">
+        <text class="name-modal-title">请输入名字</text>
+      </view>
+      <view class="name-modal-body">
+        <input
+          class="name-input"
+          placeholder="请输入你的名字"
+          maxlength="20"
+          value="{{userNameInput}}"
+          bindinput="onNameModalInput"
+          adjust-position="{{true}}"
+        />
+        <text class="name-hint">该名字将会用于协作过程中</text>
+      </view>
+      <view class="name-modal-footer">
+        <button class="name-btn" bindtap="confirmName">确定</button>
+      </view>
+    </view>
+  </view>
+    <!-- 长按小组：成员信息弹窗 -->
+    <view class="member-modal-wrapper" wx:if="{{showMemberPanel}}">
+    <view class="member-modal-backdrop" bindtap="closeMemberPanel"></view>
+    <view class="member-modal">
+      <view class="member-modal-header">
+        <text class="member-modal-title">小组成员</text>
+        <text class="member-modal-sub">{{memberPanel.groupTitle}}</text>
+      </view>
+
+      <scroll-view class="member-list" scroll-y>
+        <view class="member-item" wx:for="{{memberPanel.members}}" wx:key="index">
+          <view class="member-avatar {{item.color}}">{{item.char}}</view>
+          <view class="member-info">
+            <text class="member-name">
+              {{item.name || item.char}}
+              <text class="member-me" wx:if="{{item.isMe}}">（我）</text>
+            </text>
+          </view>
+        </view>
+        <view class="member-empty" wx:if="{{memberPanel.members.length === 0}}">
+          <text>暂无成员信息</text>
+        </view>
+      </scroll-view>
+
+      <view class="member-modal-footer">
+        <!-- ⭐ 动态按钮：组长显示“解散小组”，组员显示“退出小组” -->
+        <button class="member-close-btn" bindtap="leaveOrDismissGroup">
+          {{memberPanel.isLeader ? '解散小组' : '退出小组'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

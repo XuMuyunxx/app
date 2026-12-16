@@ -1,0 +1,131 @@
+/* 整个页面撑满，垂直居中布局 */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.status-bar-placeholder {
+  height: 88rpx; /* 预留系统状态栏高度 */
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 80rpx;
+}
+
+/* Logo 和 标题区 */
+.brand-area {
+  margin-top: 180rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo-box {
+  width: 250rpx;
+  height: 240rpx;
+  overflow: hidden;      
+  border-radius: 100%;    
+}
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.logo-text {
+  color: #ffffff;
+  font-size: 64rpx;
+  font-weight: 600;
+}
+
+.title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #111111;
+  margin-top: 40rpx;
+  letter-spacing: 2rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: #888888;
+  margin-top: 20rpx;
+}
+
+/* 登录按钮与协议区 */
+.action-area {
+  width: 100%;
+  margin-top: 160rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.btn-login {
+  width: 100% !important;
+  height: 96rpx;
+  line-height: 96rpx;
+  background-color: #07C160;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 500;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+}
+
+.btn-login:active {
+  background-color: #06ad56; /* 点击反馈色 */
+}
+
+.icon-wechat {
+  margin-right: 12rpx;
+  font-size: 36rpx;
+}
+
+.agreement {
+  margin-top: 30rpx;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.link {
+  color: #07C160;
+}
+
+/* 底部客服 */
+.footer {
+  margin-bottom: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #B0B0B0;
+}
+
+.mock-input {
+  width: 100%;
+  height: 88rpx;
+  background-color: #F6F6F6;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.icon-info {
+  margin-right: 8rpx;
+  font-size: 28rpx;
+}
