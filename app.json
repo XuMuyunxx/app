@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/board/board",
+    "pages/status/status",
+    "pages/task_detail/task_detail",
+    "pages/admin/admin"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#ffffff"
+  },
+  "tabBar": {
+    "color": "#9A9A9A",
+    "selectedColor": "#07C160",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "images/tabbar/home.png",
+        "selectedIconPath": "images/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/board/board",
+        "text": "看板",
+        "iconPath": "images/tabbar/board.png",
+        "selectedIconPath": "images/tabbar/board-active.png"
+      },
+      {
+        "pagePath": "pages/status/status",
+        "text": "统计",
+        "iconPath": "images/tabbar/status.png",
+        "selectedIconPath": "images/tabbar/status-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,7 @@
+{
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "miniprogram-simulate": "^1.7.0"
+  }
+}
